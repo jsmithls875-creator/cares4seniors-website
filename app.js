@@ -1,6 +1,7 @@
 import { wixRequest } from "/js/wix/client.js";
 import { createServicesStore } from "/js/wix/services-store.js";
 import { fetchServiceBySlug } from "/js/wix/services.js";
+import { requireEmailOrPhone } from "/form-helpers.js";
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, function (char) {
@@ -8,7 +9,7 @@ function esc(value) {
   });
 }
 function card(item) {
-  var label = item.slug === "cash-private-pay-in-home-care-1-hour" ? "$30 / hour for care" :
+  var label = item.slug === "private-pay-in-home-care-1-hour" ? "$30 / hour for care" :
     item.price ? (item.priceFrom ? "From " : "") + item.price : "";
   return '<a class="consult-card" href="/service.html?slug=' + encodeURIComponent(item.slug) + '">' +
     '<div class="card-top"><span class="tag">' + esc(item.categoryName || "CONSULTATION") + '</span><span class="price">' + esc(label || item.durationLabel || "Details") + '</span></div>' +
@@ -16,13 +17,17 @@ function card(item) {
     '<p>' + esc(item.tagLine || "A conversation to understand your needs and discuss the next steps.") + '</p>' +
     '<span class="card-link">View details &amp; send a request &nbsp; ↗</span></a>';
 }
+// Shown whenever the live list can't be loaded or comes back empty, so a family always has a next step.
+var FALLBACK_CARD = '<div class="loading-card">Tell us what you need and we\'ll set up a time with you. ' +
+  '<a href="/ask-about-care.html">Ask About Care</a> or <a href="tel:+18102135341">call or text 810-213-5341</a>.</div>';
+
 function listing(containerId, limit, chosenSlugs) {
   var node = document.getElementById(containerId);
   if (!node) return;
   var store = createServicesStore();
   function render(s) {
     if (s.error) {
-      node.innerHTML = '<div class="loading-card">We could not load consultation options right now. Please <a href="mailto:cares4seniors26@gmail.com">email us</a> instead.</div>';
+      node.innerHTML = FALLBACK_CARD;
       return;
     }
     if (s.services == null) {
@@ -35,21 +40,21 @@ function listing(containerId, limit, chosenSlugs) {
       items = chosenSlugs.map(function (slug) { return indexed.get(slug); }).filter(Boolean);
     }
     if (limit) items = items.slice(0, limit);
-    node.innerHTML = items.length ? items.map(card).join("") : '<div class="loading-card">No booking options are currently published. Please <a href="mailto:cares4seniors26@gmail.com">get in touch by email</a>.</div>';
+    node.innerHTML = items.length ? items.map(card).join("") : FALLBACK_CARD;
   }
   store.subscribe(render);
   render(store.getState());
   Promise.resolve(store.start()).catch(function () {
-    node.innerHTML = '<div class="loading-card">Consultations are temporarily unavailable. Please <a href="mailto:cares4seniors26@gmail.com">email us</a>.</div>';
+    node.innerHTML = FALLBACK_CARD;
   });
 }
 
 async function detail() {
   var slug = new URLSearchParams(window.location.search).get("slug");
   var title = document.getElementById("service-title");
+  // Without a known service this page is just a generic form, so send families to the short inquiry.
   if (!slug) {
-    title.textContent = "Consultation not found";
-    document.getElementById("service-lookup-status").innerHTML = '<p class="loading-card"><a href="/services.html">Browse the available consultations.</a></p>';
+    window.location.replace("/ask-about-care.html");
     return;
   }
   var service;
@@ -57,17 +62,16 @@ async function detail() {
     service = await fetchServiceBySlug(slug);
   } catch (error) {
     title.textContent = "Request care or a consultation";
-    document.getElementById("service-lookup-status").innerHTML = '<p class="loading-card">Please try again, or <a href="mailto:cares4seniors26@gmail.com">email us</a>.</p>';
+    document.getElementById("service-lookup-status").innerHTML = '<p class="loading-card">You can still send your request below, or <a href="tel:+18102135341">call or text 810-213-5341</a>.</p>';
     return;
   }
   if (!service) {
-    title.textContent = "Consultation not found";
-    document.getElementById("service-lookup-status").innerHTML = '<p class="loading-card"><a href="/services.html">See all available consultations.</a></p>';
+    window.location.replace("/ask-about-care.html");
     return;
   }
-  var isCareVisit = service.slug === "cash-private-pay-in-home-care-1-hour";
-  var isApplicationHelp = service.slug === "medicaid-eligibility-application-help-in-person";
-  var isExtraHours = service.slug === "medicaid-cash-additional-hours-planning-call";
+  var isCareVisit = service.slug === "private-pay-in-home-care-1-hour";
+  var isApplicationHelp = service.slug === "medicaid-application-support-in-person";
+  var isExtraHours = service.slug === "medicaid-and-private-pay-planning-call";
   var eyebrow = document.querySelector(".service-details .eyebrow");
   if (eyebrow) eyebrow.textContent = isCareVisit ? "PRIVATE-PAY CARE REQUEST" : isApplicationHelp ? "IN-PERSON APPLICATION HELP" : isExtraHours ? "ADDITIONAL HOURS PLANNING" : "FREE CARE CONSULTATION";
   var bookingHeading = document.querySelector(".booking-card-top h2");
@@ -97,9 +101,10 @@ function setupInquiryForm() {
   const status = document.getElementById("inquiry-status");
   button.disabled = false;
 
+  requireEmailOrPhone(form, "inquiry-phone", "inquiry-email");
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
-    if (button.disabled) return;
+    if (button.disabled || !form.reportValidity()) return;
     const fields = new FormData(form);
     const submissions = Object.fromEntries(
       Array.from(fields, ([key, value]) => [key, value.trim()]).filter(([, value]) => value)
@@ -123,7 +128,7 @@ function setupInquiryForm() {
       status.textContent = "Thank you. We’ll follow up about availability and next steps.";
     } catch {
       button.disabled = false;
-      status.textContent = "We couldn’t verify your request was sent. Please email Cares4Seniors26@gmail.com if the problem continues.";
+      status.textContent = "We couldn’t confirm your request was sent. Please call or text 810-213-5341 instead.";
     } finally {
       form.removeAttribute("aria-busy");
     }
@@ -133,9 +138,9 @@ function setupInquiryForm() {
 if (document.getElementById("year")) document.getElementById("year").textContent = String(new Date().getFullYear());
 var page = document.body.dataset.page;
 var supportSlugs = [
-  "cash-private-pay-in-home-care-1-hour",
-  "medicaid-eligibility-application-help-in-person",
-  "medicaid-cash-additional-hours-planning-call"
+  "private-pay-in-home-care-1-hour",
+  "medicaid-application-support-in-person",
+  "medicaid-and-private-pay-planning-call"
 ];
 var consultationSlugs = [
   "introductory-care-consultation",

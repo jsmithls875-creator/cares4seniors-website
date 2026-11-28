@@ -2,7 +2,7 @@ import { fetchSlots } from "/js/wix/booking.js";
 import { fetchServiceBySlug } from "/js/wix/services.js";
 
 const TIME_ZONE = "America/Detroit";
-const CARE_SLUG = "cash-private-pay-in-home-care-1-hour";
+const CARE_SLUG = "private-pay-in-home-care-1-hour";
 const SEGMENTS = {
   morning: [7, 8, 9, 10, 11],
   afternoon: [12, 13, 14, 15, 16],
@@ -67,6 +67,8 @@ function setupAvailability(root) {
   const weekTitle = root.querySelector("[data-week-label]");
   const grid = root.querySelector("[data-time-grid]");
   const statusLine = root.querySelector("[data-load-status]");
+  const segmentsBox = root.querySelector(".av-segments");
+  const fallback = root.querySelector("[data-availability-fallback]");
 
   function display() {
     const first = addDays(sourceWeek, weekOffset * 7);
@@ -83,13 +85,20 @@ function setupAvailability(root) {
       button.classList.toggle("is-active", active);
     }
 
+    // If live times can't load, hide the empty grid and show the posted hours instead.
+    const failed = !loading && !!error;
+    root.classList.toggle("av-failed", failed);
+    if (segmentsBox) segmentsBox.hidden = failed;
+    grid.hidden = failed;
+    if (fallback) fallback.hidden = !failed;
+
     if (loading) {
-      statusLine.textContent = "Checking Wix for the latest availability…";
+      statusLine.textContent = "Checking open times…";
       root.setAttribute("aria-busy","true");
     } else {
       root.removeAttribute("aria-busy");
       if (error) {
-        statusLine.textContent = "Availability could not be loaded. Try refreshing or contact us directly.";
+        statusLine.textContent = "Open times can't be shown right now.";
       } else {
         const stamp = new Intl.DateTimeFormat("en-US", {
           timeZone: TIME_ZONE, hour:"numeric", minute:"2-digit"
@@ -111,7 +120,7 @@ function setupAvailability(root) {
     const times = SEGMENTS[segment].flatMap(hour =>
       [String(hour).padStart(2, "0") + ":00", String(hour).padStart(2, "0") + ":30"]
     );
-    let html = '<table class="av-grid"><caption class="sr-only">Wix Bookings availability for one-hour cash care. Green pulses mean this exact half-hour start time can be requested. A red X means it cannot currently be requested.</caption><thead><tr><th scope="col">Time (ET)</th>';
+    let html = '<table class="av-grid"><caption class="sr-only">Open times for one-hour private-pay care. Green pulses mean this exact half-hour start time can be requested. A red X means it cannot currently be requested.</caption><thead><tr><th scope="col">Time (ET)</th>';
     for (const day of days) {
       const isToday = day === dateKeyInDetroit();
       html += '<th scope="col"' + (isToday ? ' class="av-today"' : '') + '>' + escapeHTML(dayLabel(day)) + '</th>';

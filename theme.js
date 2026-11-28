@@ -36,7 +36,23 @@
     }
     updateControl();
   }
+  // Dated announcements: anything marked data-show-until="YYYY-MM-DD" disappears after that day
+  // (Michigan time), so holiday notices and past date links never linger.
+  function hideExpired() {
+    var today;
+    try {
+      today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Detroit", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    } catch (error) {
+      today = new Date().toISOString().slice(0, 10);
+    }
+    var dated = document.querySelectorAll("[data-show-until]");
+    for (var i = 0; i < dated.length; i++) {
+      if (dated[i].getAttribute("data-show-until") < today) dated[i].hidden = true;
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    hideExpired();
     updateControl();
     var button = document.querySelector("[data-theme-toggle]");
     if (button) {

@@ -1,4 +1,5 @@
 import { wixRequest } from "/js/wix/client.js";
+import { requireEmailOrPhone } from "/form-helpers.js";
 
 const form = document.getElementById("ask-care-form");
 const status = document.getElementById("ask-care-status");
@@ -6,13 +7,20 @@ const button = form.querySelector("button[type='submit']");
 const choice = document.getElementById("ask-request-type");
 const preferredDay = document.getElementById("ask-preferred-date");
 const query = new URLSearchParams(window.location.search);
-if (choice) {
-  if (query.get("type") === "meet") choice.value = "Free meet-and-greet";
-  if (query.get("type") === "intake") choice.value = "Free intake conversation";
-}
+// ?type= links (pricing buttons, holiday links) pre-select the matching menu option.
+const TYPE_OPTIONS = {
+  meet: "Free meet-and-greet",
+  intake: "Free intake conversation",
+  hourly: "Hourly care · $30/hour",
+  silver: "Silver Care Plan · $224/week",
+  gold: "Gold Care Plan · $432/week",
+  platinum: "Platinum Care Plan · $624/week"
+};
+if (choice && TYPE_OPTIONS[query.get("type")]) choice.value = TYPE_OPTIONS[query.get("type")];
 if (preferredDay && /^20\d{2}-\d{2}-\d{2}$/.test(query.get("date") || "")) {
   preferredDay.value = query.get("date");
 }
+requireEmailOrPhone(form, "ask-phone", "ask-email");
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (button.disabled || !form.reportValidity()) return;
@@ -25,10 +33,11 @@ form.addEventListener("submit", async (event) => {
   const combinedMessage = [pref, message].filter(Boolean).join("\n").slice(0, 350);
   const submissions = {
     name: String(fields.get("name") || "").trim(),
-    email: String(fields.get("email") || "").trim(),
     city: String(fields.get("city") || "").trim(),
     care_option: requestType
   };
+  const email = String(fields.get("email") || "").trim();
+  if (email) submissions.email = email;
   const phone = String(fields.get("phone") || "").trim();
   if (phone) submissions.phone = phone;
   if (combinedMessage) submissions.message = combinedMessage;
@@ -49,7 +58,7 @@ form.addEventListener("submit", async (event) => {
     button.textContent = "Request sent";
     status.textContent = "Thank you! We received your request. The date and time are not confirmed until Cares4Seniors follows up.";
   } catch {
-    status.textContent = "We couldn't confirm your request was sent. Please call, text, or email Cares4Seniors instead.";
+    status.textContent = "We couldn't confirm your request was sent. Please call or text 810-213-5341 instead.";
     button.disabled = false;
   } finally {
     button.removeAttribute("aria-busy");
