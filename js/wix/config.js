@@ -1,0 +1,1 @@
+export const WIX_CLIENT_ID = "19976968-6452-43e2-8634-e9ce425c1e59";

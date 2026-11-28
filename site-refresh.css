@@ -1,0 +1,70 @@
+/* Cares4Seniors site-wide refinement — keeps existing Wix data and booking flows intact. */
+html { scroll-padding-top: 110px; }
+body { line-height: 1.62; }
+.topline { min-height: 34px; align-items: center; }
+.site-header { position: sticky; top: 0; z-index: 40; padding: 15px clamp(18px, 4.5vw, 68px); gap: clamp(12px, 2vw, 28px); box-shadow: 0 5px 22px rgba(37, 67, 51, .045); }
+.site-header nav { flex: 1 1 auto; justify-content: center; gap: clamp(10px, 1.55vw, 23px); font-size: 12px; }
+.site-header nav a { position: relative; padding: 9px 0; white-space: nowrap; }
+.site-header nav a[aria-current="page"] { color: #786397; }
+.site-header nav a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; border-radius: 2px; background: #9686b5; }
+.site-header .nav-cta { padding: 12px 17px; }
+.brand-logo { flex: 0 0 auto; }
+.hero { align-items: stretch; }
+.hero .hero-simple { padding-left: clamp(24px, 7vw, 100px); padding-right: clamp(22px, 5vw, 70px); }
+.hero-logo-scene { min-height: 560px; }
+.hero-simple h1 { max-width: 700px; font-size: clamp(48px, 5.1vw, 76px); }
+.hero-price-line { border-radius: 12px; }
+.hero-primary-cta { min-height: 54px; }
+.quick-trust { padding: 25px clamp(22px, 7vw, 100px); }
+.section { padding-top: clamp(64px, 7.5vw, 104px); padding-bottom: clamp(64px, 7.5vw, 104px); }
+.section-heading { gap: 35px; }
+.care-service-section, .pricing-card, .package-card, .consult-card, .document-list article { box-shadow: 0 8px 24px rgba(46, 75, 55, .035); }
+.care-service-section { border-radius: 20px; }
+.care-service-section p, .pricing-card p, .package-card p { line-height: 1.78; }
+.btn, .nav-cta, .book-button { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease; }
+.btn:hover, .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(39, 75, 54, .13); }
+.field input, .field select, .field textarea, .ask-form-fields input, .ask-form-fields textarea, .ask-form-fields select { min-height: 46px; border-radius: 10px; }
+.field textarea, .ask-form-fields textarea { min-height: 92px; }
+.field input:focus, .field select:focus, .field textarea:focus, .ask-form-fields input:focus, .ask-form-fields textarea:focus, .ask-form-fields select:focus { outline: 3px solid rgba(150, 134, 181, .24); border-color: #9686b5; }
+.booking-card, .ask-form-shell { box-shadow: 0 18px 48px rgba(39, 68, 50, .09); }
+.booking-card-top { border-bottom: 1px solid #edf0e9; }
+.holiday-intakes { box-shadow: 0 12px 32px rgba(46, 75, 55, .045); }
+footer { gap: clamp(25px, 5vw, 72px); }
+footer .brand-name { font-size: 24px; }
+footer a:hover { color: #816c9f; }
+.mobile-action-bar { display: none; }
+@media (max-width: 1100px) {
+  .site-header { gap: 13px; }
+  .site-header nav { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .site-header nav::-webkit-scrollbar { display: none; }
+  .site-header .nav-cta { padding: 11px 14px; }
+}
+@media (max-width: 760px) {
+  html { scroll-padding-top: 145px; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .site-header { position: relative; padding: 14px 5% 10px; gap: 10px; }
+  .site-header nav { order: 3; flex: 0 0 100%; width: 100%; padding: 7px 0 4px; gap: 20px; }
+  .site-header nav a { font-size: 11px; }
+  .site-header .nav-cta { display: none; }
+  .site-header .theme-toggle { order: 2; margin-left: auto; }
+  .hero { min-height: auto; }
+  .hero .hero-simple { padding: 48px 6% 42px; }
+  .hero-logo-scene { min-height: 355px; padding: 35px 15px; }
+  .hero-logo-wrap { width: min(68%, 250px); }
+  .hero-price-line { align-items: flex-start; }
+  .hero-primary-actions { gap: 11px; }
+  .quick-trust { padding: 23px 7%; }
+  .section-heading { margin-bottom: 30px; }
+  .care-service-grid, .pricing-grid, .package-cards, .document-list { gap: 13px; }
+  .care-service-section, .pricing-card, .package-card { padding: 24px 21px; }
+  .holiday-intakes { margin: 22px 5%; }
+  .ask-form-shell { padding: 24px 19px; }
+  .mobile-action-bar { position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(252, 250, 247, .96); border-top: 1px solid #d8e2d7; box-shadow: 0 -8px 28px rgba(34, 63, 45, .12); backdrop-filter: blur(14px); }
+  .mobile-action-bar a { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; text-align: center; }
+  .mobile-call { background: #e9f0e6; color: #35584a; border: 1px solid #cbdaca; }
+  .mobile-request { background: #35584a; color: #fff; }
+  html[data-theme="dark"] .mobile-action-bar { background: rgba(18, 28, 24, .97); border-color: #405847; }
+  html[data-theme="dark"] .mobile-call { background: #293c30; color: #e8f3e9; border-color: #5b765f; }
+  html[data-theme="dark"] .mobile-request { background: #a5cdb1; color: #15271b; }
+}
+@media (prefers-reduced-motion: reduce) { .btn, .nav-cta, .book-button { transition: none; } }
