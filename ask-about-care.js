@@ -1,0 +1,57 @@
+import { wixRequest } from "/js/wix/client.js";
+
+const form = document.getElementById("ask-care-form");
+const status = document.getElementById("ask-care-status");
+const button = form.querySelector("button[type='submit']");
+const choice = document.getElementById("ask-request-type");
+const preferredDay = document.getElementById("ask-preferred-date");
+const query = new URLSearchParams(window.location.search);
+if (choice) {
+  if (query.get("type") === "meet") choice.value = "Free meet-and-greet";
+  if (query.get("type") === "intake") choice.value = "Free intake conversation";
+}
+if (preferredDay && /^20\d{2}-\d{2}-\d{2}$/.test(query.get("date") || "")) {
+  preferredDay.value = query.get("date");
+}
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (button.disabled || !form.reportValidity()) return;
+  const fields = new FormData(form);
+  const requestType = String(fields.get("request_type") || "General care question");
+  const date = String(fields.get("preferred_date") || "").trim();
+  const time = String(fields.get("preferred_time") || "").trim();
+  const message = String(fields.get("message") || "").trim();
+  const pref = date ? "Preferred consultation: " + date + (time ? " at " + time + " Eastern" : " (time to arrange)") : (time ? "Preferred consultation time: " + time + " Eastern; date to arrange" : "");
+  const combinedMessage = [pref, message].filter(Boolean).join("\n").slice(0, 350);
+  const submissions = {
+    name: String(fields.get("name") || "").trim(),
+    email: String(fields.get("email") || "").trim(),
+    city: String(fields.get("city") || "").trim(),
+    care_option: requestType
+  };
+  const phone = String(fields.get("phone") || "").trim();
+  if (phone) submissions.phone = phone;
+  if (combinedMessage) submissions.message = combinedMessage;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  status.textContent = "Sending your request…";
+  try {
+    const response = await wixRequest("/forms/v4/submissions", {
+      body: {
+        submission: {
+          formId: "65504996-fed1-40b0-863e-2595c0ac6d14",
+          submissions
+        }
+      }
+    });
+    if (!response?.submission?.id) throw new Error("Submission not verified");
+    form.reset();
+    button.textContent = "Request sent";
+    status.textContent = "Thank you! We received your request. The date and time are not confirmed until Cares4Seniors follows up.";
+  } catch {
+    status.textContent = "We couldn't confirm your request was sent. Please call, text, or email Cares4Seniors instead.";
+    button.disabled = false;
+  } finally {
+    button.removeAttribute("aria-busy");
+  }
+});
