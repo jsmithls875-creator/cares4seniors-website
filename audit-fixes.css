@@ -158,3 +158,9 @@ html[data-theme="dark"] .mobile-action-bar { background: #121c18; }
 /* Dark mode: price units and minimums on the Pricing page, and the keyboard "Skip to content" link. */
 html[data-theme="dark"] .pricing-amount span, html[data-theme="dark"] .pricing-card strong { color: #dbe8dd; }
 .skip { background: #35584a; color: #fff; }
+/* Review prompt and social links. */
+.review-ask-card { max-width: 860px; padding: clamp(24px, 4vw, 40px); border: 1px solid #e0d8eb; border-radius: 20px; background: #f3f0f8; }
+.review-ask-card h2 { margin-top: 0; }
+.review-ask-card p { font-size: 17px; line-height: 1.7; max-width: 62ch; }
+html[data-theme="dark"] .review-ask-card { background: #29283a; border-color: #554e68; }
+.footer-social a { text-decoration: underline; text-underline-offset: 3px; }
