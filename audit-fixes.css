@@ -164,3 +164,8 @@ html[data-theme="dark"] .pricing-amount span, html[data-theme="dark"] .pricing-c
 .review-ask-card p { font-size: 17px; line-height: 1.7; max-width: 62ch; }
 html[data-theme="dark"] .review-ask-card { background: #29283a; border-color: #554e68; }
 .footer-social a { text-decoration: underline; text-underline-offset: 3px; }
+/* Calendar: keep each cell's screen-reader text inside the cell (stops sideways page scroll on phones). */
+.av-table-scroll, .av-cell { position: relative; }
+/* Dark mode: Consultations cards. */
+html[data-theme="dark"] .consult-card .card-link { color: #cfe8d5; }
+html[data-theme="dark"] .consult-card .tag { color: #e6dcf7; }
