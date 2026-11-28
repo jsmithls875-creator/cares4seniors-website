@@ -15,6 +15,18 @@ Static site (HTML, CSS, plain JavaScript modules) for Cares4Seniors, non-medical
 | `documents.html` | Paperwork overview |
 | `privacy.html` | Privacy policy |
 
+## Publishing
+
+The live site is the Wix Headless site **Cares4Seniors.com** (site ID `6e2fddfa-c5c7-4ade-bb94-024b0a771f25`). A publish uploads every file in this repo except `README.md`, and replaces the whole site:
+
+1. `npx @wix/cli@latest login` (once per computer)
+2. `npx @wix/cli@latest token` gives a 15-minute token
+3. POST every file as multipart `files` to
+   `https://www.wixapis.com/headless-business-setup/v1/headless-business/<site ID>/drop`
+   with `Authorization: Bearer <token>`, each part's filename being its path in the repo.
+
+Wix adds its own `wix-site-script` tag to each page when serving it; don't add it to the source.
+
 ## Things to know
 
 - **Service slugs** in `app.js` and `availability.js` must match each service's *main* URL slug in Wix Bookings. Renaming a service in Wix changes its slug; if the calendar or consultation list goes blank, check these first.
