@@ -17,7 +17,9 @@ Static site (HTML, CSS, plain JavaScript modules) for Cares4Seniors, non-medical
 
 ## Publishing
 
-The live site is the Wix Headless site **Cares4Seniors.com** (site ID `6e2fddfa-c5c7-4ade-bb94-024b0a771f25`). A publish uploads every file in this repo except `README.md`, and replaces the whole site:
+**cares4seniors.com** is served by GitHub Pages from the `main` branch of this repo (the `CNAME` file holds the domain; DNS is at Cloudflare). Merging to `main` publishes it; nothing else to do. Wix Bookings and Wix Forms keep working from there, because the pages call Wix's APIs directly.
+
+The same files are also on the Wix Headless site **Cares4Seniors.com** (site ID `6e2fddfa-c5c7-4ade-bb94-024b0a771f25`) at its `wix-site-host.com` address. Every page's canonical tag points to cares4seniors.com, so search engines credit the domain. To update the Wix copy too, upload every file except `README.md`, `CNAME`, `robots.txt` and `sitemap.xml` (Wix makes its own); this replaces the whole Wix site:
 
 1. `npx @wix/cli@latest login` (once per computer)
 2. `npx @wix/cli@latest token` gives a 15-minute token

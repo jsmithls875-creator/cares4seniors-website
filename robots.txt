@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /service.html
+
+Sitemap: https://cares4seniors.com/sitemap.xml
