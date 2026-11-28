@@ -56,7 +56,7 @@ form.addEventListener("submit", async (event) => {
     if (!response?.submission?.id) throw new Error("Submission not verified");
     form.reset();
     button.textContent = "Request sent";
-    status.textContent = "Thank you! We received your request. The date and time are not confirmed until Cares4Seniors follows up.";
+    status.textContent = "Thank you! We received your request and will get back to you within 24 hours. A requested date or time isn’t confirmed until we follow up.";
   } catch {
     status.textContent = "We couldn't confirm your request was sent. Please call or text 810-213-5341 instead.";
     button.disabled = false;

@@ -125,7 +125,7 @@ function setupInquiryForm() {
       if (!response?.submission?.id) throw new Error("Missing submission ID");
       form.reset();
       button.textContent = "Request sent";
-      status.textContent = "Thank you. We’ll follow up about availability and next steps.";
+      status.textContent = "Thank you. We’ll get back to you within 24 hours about availability and next steps.";
     } catch {
       button.disabled = false;
       status.textContent = "We couldn’t confirm your request was sent. Please call or text 810-213-5341 instead.";

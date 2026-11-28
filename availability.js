@@ -131,7 +131,7 @@ function setupAvailability(root) {
       for (const day of days) {
         const combined = day + "T" + time;
         if (loading || error) {
-          html += '<td><span class="av-cell av-unknown" aria-label="Status unavailable">–</span></td>';
+          html += '<td><span class="av-cell av-unknown"><span aria-hidden="true">–</span><span class="sr-only">Status unavailable</span></span></td>';
         } else if (starts.has(combined) && combined > currentLocalMinute) {
           const link = "/service.html?slug=" + encodeURIComponent(CARE_SLUG) +
             "&date=" + encodeURIComponent(day) + "&time=" + encodeURIComponent(time);
@@ -140,9 +140,8 @@ function setupAvailability(root) {
             '" title="Request this time"><span class="av-led" aria-hidden="true"></span>' +
             '<span class="av-cell-word" aria-hidden="true">Open</span></a></td>';
         } else {
-          html += '<td><span class="av-cell av-closed" aria-label="' +
-            escapeHTML(dayLabel(day) + " at " + timeLabel(time) + ": Not currently available") +
-            '"><span class="av-x" aria-hidden="true">×</span><span class="av-cell-word" aria-hidden="true">No</span></span></td>';
+          html += '<td><span class="av-cell av-closed"><span class="av-x" aria-hidden="true">×</span><span class="av-cell-word" aria-hidden="true">No</span><span class="sr-only">' +
+            escapeHTML(dayLabel(day) + " at " + timeLabel(time) + ": Not currently available") + '</span></span></td>';
         }
       }
       html += "</tr>";
